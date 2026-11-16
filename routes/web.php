@@ -1,8 +1,24 @@
 <?php
 
+use App\Http\Controllers\BukuController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+// Halaman sambutan Laravel bawaan (Modul 9 - Percobaan 1)
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// =============================================================================
+// MODUL 9 – Pengenalan Laravel dan Pola MVC
+// =============================================================================
+Route::get('/buku', [BukuController::class, 'index']);
+Route::get('/buku/{kode}', [BukuController::class, 'show']);
+
+// =============================================================================
+// MODUL 7 – CRUD Mahasiswa dengan PDO (Pencarian, Filter, Update, Delete)
+// =============================================================================
 
 Route::get('/mahasiswa', function (Request $request) {
     $kataKunci = trim((string) $request->query('q', ''));
@@ -66,10 +82,10 @@ Route::get('/mahasiswa', function (Request $request) {
 
 Route::post('/mahasiswa', function (Request $request) {
     $data = $request->validate([
-        'nim' => ['required', 'string', 'max:20'],
-        'nama' => ['required', 'string', 'max:100'],
-        'email' => ['required', 'email', 'max:100'],
-        'usia' => ['required', 'integer', 'min:15', 'max:100'],
+        'nim'              => ['required', 'string', 'max:20'],
+        'nama'             => ['required', 'string', 'max:100'],
+        'email'            => ['required', 'email', 'max:100'],
+        'usia'             => ['required', 'integer', 'min:15', 'max:100'],
         'program_studi_id' => ['required', 'integer'],
     ]);
 
@@ -153,10 +169,10 @@ Route::put('/mahasiswa/{id}', function (
     int $id
 ) {
     $data = $request->validate([
-        'nim' => ['required', 'string', 'max:20'],
-        'nama' => ['required', 'string', 'max:100'],
-        'email' => ['required', 'email', 'max:100'],
-        'usia' => ['required', 'integer', 'min:15', 'max:100'],
+        'nim'              => ['required', 'string', 'max:20'],
+        'nama'             => ['required', 'string', 'max:100'],
+        'email'            => ['required', 'email', 'max:100'],
+        'usia'             => ['required', 'integer', 'min:15', 'max:100'],
         'program_studi_id' => ['required', 'integer'],
     ]);
 
@@ -169,9 +185,9 @@ Route::put('/mahasiswa/{id}', function (
                AND id <> :id'
         );
         $cek->execute([
-            'nim' => $data['nim'],
+            'nim'   => $data['nim'],
             'email' => $data['email'],
-            'id' => $id,
+            'id'    => $id,
         ]);
 
         if ((int) $cek->fetchColumn() > 0) {
@@ -188,12 +204,12 @@ Route::put('/mahasiswa/{id}', function (
              WHERE id = :id'
         );
         $ubah->execute([
-            'nim' => $data['nim'],
-            'nama' => $data['nama'],
-            'email' => $data['email'],
-            'usia' => $data['usia'],
+            'nim'              => $data['nim'],
+            'nama'             => $data['nama'],
+            'email'            => $data['email'],
+            'usia'             => $data['usia'],
             'program_studi_id' => $data['program_studi_id'],
-            'id' => $id,
+            'id'               => $id,
         ]);
 
         return redirect()->route('mahasiswa.index')->with(
