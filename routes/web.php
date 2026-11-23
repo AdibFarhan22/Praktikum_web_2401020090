@@ -11,10 +11,9 @@ Route::get('/', function () {
 });
 
 // =============================================================================
-// MODUL 9 – Pengenalan Laravel dan Pola MVC
+// MODUL 10 – Migration Eloquent dan CRUD
 // =============================================================================
-Route::get('/buku', [BukuController::class, 'index']);
-Route::get('/buku/{kode}', [BukuController::class, 'show']);
+Route::resource('buku', BukuController::class)->except('show');
 
 // =============================================================================
 // MODUL 7 – CRUD Mahasiswa dengan PDO (Pencarian, Filter, Update, Delete)
