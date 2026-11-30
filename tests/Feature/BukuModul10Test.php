@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Buku;
 use App\Models\Kategori;
+use App\Models\User;
 use Database\Seeders\BukuSeeder;
 use Database\Seeders\KategoriSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +18,7 @@ class BukuModul10Test extends TestCase
     {
         parent::setUp();
         $this->seed([KategoriSeeder::class, BukuSeeder::class]);
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_halaman_index_menampilkan_buku_seed_dan_kategori(): void
@@ -85,7 +87,7 @@ class BukuModul10Test extends TestCase
     {
         $buku = Buku::where('kode', 'BK001')->firstOrFail();
 
-        $response = $this->get('/buku/' . $buku->id . '/edit');
+        $response = $this->get('/buku/'.$buku->id.'/edit');
 
         $response->assertStatus(200);
         $response->assertSee('Ubah Buku');
@@ -98,7 +100,7 @@ class BukuModul10Test extends TestCase
         $buku = Buku::where('kode', 'BK001')->firstOrFail();
         $kategori = Kategori::where('nama', 'Pemrograman')->firstOrFail();
 
-        $response = $this->put('/buku/' . $buku->id, [
+        $response = $this->put('/buku/'.$buku->id, [
             'kode' => 'BK001',
             'judul' => 'Dasar Pemrograman PHP Modern',
             'kategori_id' => $kategori->id,
@@ -117,7 +119,7 @@ class BukuModul10Test extends TestCase
     {
         $buku = Buku::where('kode', 'BK001')->firstOrFail();
 
-        $response = $this->delete('/buku/' . $buku->id);
+        $response = $this->delete('/buku/'.$buku->id);
 
         $response->assertRedirect('/buku');
         $response->assertSessionHas('status', 'Buku dihapus.');

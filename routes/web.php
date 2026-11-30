@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BukuController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,9 +12,15 @@ Route::get('/', function () {
 });
 
 // =============================================================================
-// MODUL 10 – Migration Eloquent dan CRUD
+// MODUL 11 – Autentikasi, Session, dan Middleware
 // =============================================================================
-Route::resource('buku', BukuController::class)->except('show');
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::post('/login', [LoginController::class, 'login'])->name('login.proses');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::resource('buku', BukuController::class)->except('show');
+});
 
 // =============================================================================
 // MODUL 7 – CRUD Mahasiswa dengan PDO (Pencarian, Filter, Update, Delete)
@@ -38,7 +45,7 @@ Route::get('/mahasiswa', function (Request $request) {
             $sql .= ' AND (m.nim LIKE :kata_kunci_nim
                      OR m.nama LIKE :kata_kunci_nama
                      OR m.email LIKE :kata_kunci_email)';
-            $nilaiPencarian = '%' . $kataKunci . '%';
+            $nilaiPencarian = '%'.$kataKunci.'%';
             $parameter['kata_kunci_nim'] = $nilaiPencarian;
             $parameter['kata_kunci_nama'] = $nilaiPencarian;
             $parameter['kata_kunci_email'] = $nilaiPencarian;
@@ -53,7 +60,7 @@ Route::get('/mahasiswa', function (Request $request) {
 
         $ambilMahasiswa = $pdo->prepare($sql);
         $ambilMahasiswa->execute($parameter);
-        $daftarMahasiswa = $ambilMahasiswa->fetchAll(\PDO::FETCH_ASSOC);
+        $daftarMahasiswa = $ambilMahasiswa->fetchAll(PDO::FETCH_ASSOC);
 
         $ambilProdi = $pdo->prepare(
             'SELECT id, nama_prodi
@@ -61,7 +68,7 @@ Route::get('/mahasiswa', function (Request $request) {
              ORDER BY nama_prodi'
         );
         $ambilProdi->execute();
-        $daftarProgramStudi = $ambilProdi->fetchAll(\PDO::FETCH_ASSOC);
+        $daftarProgramStudi = $ambilProdi->fetchAll(PDO::FETCH_ASSOC);
 
         return view('mahasiswa', compact(
             'daftarMahasiswa',
@@ -69,7 +76,7 @@ Route::get('/mahasiswa', function (Request $request) {
             'kataKunci',
             'programStudiId'
         ));
-    } catch (\Throwable $error) {
+    } catch (Throwable $error) {
         report($error);
 
         return response(
@@ -81,10 +88,10 @@ Route::get('/mahasiswa', function (Request $request) {
 
 Route::post('/mahasiswa', function (Request $request) {
     $data = $request->validate([
-        'nim'              => ['required', 'string', 'max:20'],
-        'nama'             => ['required', 'string', 'max:100'],
-        'email'            => ['required', 'email', 'max:100'],
-        'usia'             => ['required', 'integer', 'min:15', 'max:100'],
+        'nim' => ['required', 'string', 'max:20'],
+        'nama' => ['required', 'string', 'max:100'],
+        'email' => ['required', 'email', 'max:100'],
+        'usia' => ['required', 'integer', 'min:15', 'max:100'],
         'program_studi_id' => ['required', 'integer'],
     ]);
 
@@ -115,7 +122,7 @@ Route::post('/mahasiswa', function (Request $request) {
             'berhasil',
             'Data mahasiswa berhasil ditambahkan.'
         );
-    } catch (\Throwable $error) {
+    } catch (Throwable $error) {
         report($error);
 
         return back()->withInput()->with(
@@ -134,9 +141,9 @@ Route::get('/mahasiswa/{id}/edit', function (int $id) {
              FROM mahasiswa WHERE id = :id'
         );
         $ambilMahasiswa->execute(['id' => $id]);
-        $mahasiswa = $ambilMahasiswa->fetch(\PDO::FETCH_ASSOC);
+        $mahasiswa = $ambilMahasiswa->fetch(PDO::FETCH_ASSOC);
 
-        if (!$mahasiswa) {
+        if (! $mahasiswa) {
             return redirect()->route('mahasiswa.index')->with(
                 'gagal',
                 'Data mahasiswa tidak ditemukan.'
@@ -147,13 +154,13 @@ Route::get('/mahasiswa/{id}/edit', function (int $id) {
             'SELECT id, nama_prodi FROM program_studi ORDER BY nama_prodi'
         );
         $ambilProdi->execute();
-        $daftarProgramStudi = $ambilProdi->fetchAll(\PDO::FETCH_ASSOC);
+        $daftarProgramStudi = $ambilProdi->fetchAll(PDO::FETCH_ASSOC);
 
         return view('mahasiswa-edit', compact(
             'mahasiswa',
             'daftarProgramStudi'
         ));
-    } catch (\Throwable $error) {
+    } catch (Throwable $error) {
         report($error);
 
         return redirect()->route('mahasiswa.index')->with(
@@ -168,10 +175,10 @@ Route::put('/mahasiswa/{id}', function (
     int $id
 ) {
     $data = $request->validate([
-        'nim'              => ['required', 'string', 'max:20'],
-        'nama'             => ['required', 'string', 'max:100'],
-        'email'            => ['required', 'email', 'max:100'],
-        'usia'             => ['required', 'integer', 'min:15', 'max:100'],
+        'nim' => ['required', 'string', 'max:20'],
+        'nama' => ['required', 'string', 'max:100'],
+        'email' => ['required', 'email', 'max:100'],
+        'usia' => ['required', 'integer', 'min:15', 'max:100'],
         'program_studi_id' => ['required', 'integer'],
     ]);
 
@@ -184,9 +191,9 @@ Route::put('/mahasiswa/{id}', function (
                AND id <> :id'
         );
         $cek->execute([
-            'nim'   => $data['nim'],
+            'nim' => $data['nim'],
             'email' => $data['email'],
-            'id'    => $id,
+            'id' => $id,
         ]);
 
         if ((int) $cek->fetchColumn() > 0) {
@@ -203,19 +210,19 @@ Route::put('/mahasiswa/{id}', function (
              WHERE id = :id'
         );
         $ubah->execute([
-            'nim'              => $data['nim'],
-            'nama'             => $data['nama'],
-            'email'            => $data['email'],
-            'usia'             => $data['usia'],
+            'nim' => $data['nim'],
+            'nama' => $data['nama'],
+            'email' => $data['email'],
+            'usia' => $data['usia'],
             'program_studi_id' => $data['program_studi_id'],
-            'id'               => $id,
+            'id' => $id,
         ]);
 
         return redirect()->route('mahasiswa.index')->with(
             'berhasil',
             'Data mahasiswa berhasil diperbarui.'
         );
-    } catch (\Throwable $error) {
+    } catch (Throwable $error) {
         report($error);
 
         return back()->withInput()->with(
@@ -245,7 +252,7 @@ Route::delete('/mahasiswa/{id}', function (int $id) {
             'berhasil',
             'Data mahasiswa berhasil dihapus.'
         );
-    } catch (\Throwable $error) {
+    } catch (Throwable $error) {
         report($error);
 
         return redirect()->route('mahasiswa.index')->with(
