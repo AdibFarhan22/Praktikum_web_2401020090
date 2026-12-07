@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Rancangan Daftar Buku (Wireframe Modul 13)</title>
+</head>
+<body>
+    <!--
+        CATATAN MODUL 13:
+        Berkas ini adalah wireframe HTML statis (rancangan tampilan) sebagai acuan
+        implementasi Modul 14 pada resources/views/buku/index.blade.php.
+        Bukan merupakan tangkapan layar fitur filter yang sudah dikodekan pada Modul 13.
+    -->
+    <h1>Rancangan Daftar Buku</h1>
+    <p>Masuk sebagai Pembaca Uji (pembaca)</p>
+    <form method="GET" action="#">
+        <button type="button">Keluar</button>
+    </form>
+
+    <form method="GET" action="#">
+        <p>
+            Cari judul
+            <input type="text" name="cari" value="Laravel">
+        </p>
+        <p>
+            Kategori
+            <select name="kategori_id">
+                <option value="" selected>Semua</option>
+                <option value="1">Pemrograman</option>
+                <option value="2">Basis Data</option>
+            </select>
+        </p>
+        <p>
+            <button type="submit">Terapkan</button>
+        </p>
+    </form>
+
+    <table border="1">
+        <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+        </tr>
+        <tr>
+            <td>BK002</td>
+            <td>Belajar Laravel</td>
+            <td>Pemrograman</td>
+        </tr>
+    </table>
+</body>
+</html>
