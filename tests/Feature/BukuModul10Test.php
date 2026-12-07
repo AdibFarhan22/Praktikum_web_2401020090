@@ -18,7 +18,7 @@ class BukuModul10Test extends TestCase
     {
         parent::setUp();
         $this->seed([KategoriSeeder::class, BukuSeeder::class]);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
     }
 
     public function test_halaman_index_menampilkan_buku_seed_dan_kategori(): void
