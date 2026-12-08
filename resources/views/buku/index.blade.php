@@ -11,6 +11,29 @@
         @csrf
         <button type="submit">Keluar</button>
     </form>
+    <form method="GET" action="{{ route('buku.index') }}">
+        <p>
+            <label for="cari">Cari judul</label>
+            <input id="cari" name="cari" value="{{ $cari }}" maxlength="100">
+        </p>
+        <p>
+            <label for="kategori_id">Kategori</label>
+            <select id="kategori_id" name="kategori_id">
+                <option value="">Semua</option>
+                @foreach ($kategoris as $kategori)
+                    <option value="{{ $kategori->id }}" @selected((string) $kategoriId === (string) $kategori->id)>{{ $kategori->nama }}</option>
+                @endforeach
+            </select>
+        </p>
+        <button type="submit">Terapkan</button>
+    </form>
+    @if ($errors->any())
+        <ul role="alert">
+            @foreach ($errors->all() as $pesan)
+                <li>{{ $pesan }}</li>
+            @endforeach
+        </ul>
+    @endif
     @can('kelola-buku')
         <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
     @endcan
@@ -26,7 +49,7 @@
                 <th>Aksi</th>
             @endcan
         </tr>
-        @foreach ($bukus as $buku)
+        @forelse ($bukus as $buku)
         <tr>
             <td>{{ $buku->kode }}</td>
             <td>{{ $buku->judul }}</td>
@@ -42,7 +65,11 @@
                 </td>
             @endcan
         </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="{{ auth()->user()->can('kelola-buku') ? 4 : 3 }}">Buku tidak ditemukan.</td>
+            </tr>
+        @endforelse
     </table>
 </body>
 </html>

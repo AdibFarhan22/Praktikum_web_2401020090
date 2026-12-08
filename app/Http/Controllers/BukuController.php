@@ -8,14 +8,36 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class BukuController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('buku.index', [
-            'bukus' => Buku::with('kategori')->orderBy('id')->get()
-        ]);
+        try {
+            $filter = $request->validate([
+                'cari' => ['nullable', 'string', 'max:100'],
+                'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+            ], [
+                'cari.string' => 'Kata kunci harus berupa teks.',
+                'cari.max' => 'Kata kunci maksimal 100 karakter.',
+                'kategori_id.integer' => 'ID kategori harus berupa bilangan bulat.',
+                'kategori_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
+            ]);
+        } catch (ValidationException $exception) {
+            throw $exception->redirectTo(route('buku.index'));
+        }
+
+        $cari = trim($filter['cari'] ?? '');
+        $kategoriId = $filter['kategori_id'] ?? null;
+        $kategoris = Kategori::orderBy('nama')->get();
+        $bukus = Buku::with('kategori')
+            ->when($cari !== '', fn ($query) => $query->where('judul', 'like', '%'.$cari.'%'))
+            ->when($kategoriId !== null, fn ($query) => $query->where('kategori_id', $kategoriId))
+            ->orderBy('kode')
+            ->get();
+
+        return view('buku.index', compact('bukus', 'kategoris', 'cari', 'kategoriId'));
     }
 
     public function create(): View
